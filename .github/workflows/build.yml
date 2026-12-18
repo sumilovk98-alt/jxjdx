@@ -15,8 +15,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.12"
-      - run: gradle build --no-daemon
+      - name: Build
+        run: |
+          F=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$F" ]; then
+            echo "settings.gradle NOT FOUND. Files in repo:"
+            find . -not -path './.git/*' -type f | head -60
+            exit 1
+          fi
+          cd "$(dirname "$F")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: windjump
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
